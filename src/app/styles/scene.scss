@@ -69,20 +69,44 @@
 }
 
 /* Small PNG art scaled up without smoothing: the chunky look of classic 2D sprites */
-.scn-px .scn-img {
+.scn-px .scn-img,
+.scn-px .scn-img::before {
   image-rendering: pixelated;
 }
 
+/* Flipbooks and the waterfall slide a strip of art (::before) inside a clipping box.
+   Moving it with transform lets the GPU run them; animating background-position
+   would repaint on the main thread every frame. */
+.scn .scn-img.scn-a-frames,
+.scn .scn-img.scn-a-flow {
+  overflow: hidden;
+  background: none;
+  animation-name: none;
+}
+
+.scn .scn-img.scn-a-frames::before,
+.scn .scn-img.scn-a-flow::before {
+  content: '';
+  position: absolute;
+  background: var(--day, none) 0 0 / 100% 100% no-repeat;
+}
+
+.dark .scn .scn-img.scn-a-frames::before,
+.dark .scn .scn-img.scn-a-flow::before {
+  background-image: var(--night, none);
+}
+
 /* Sprite sheet: --n frames side by side, stepped through like a flipbook */
-.scn .scn-img.scn-a-frames {
-  background-size: calc(var(--n) * 100%) 100%;
-  background-position: 0 0;
-  animation-name: scn-frames;
-  animation-timing-function: steps(var(--n), jump-none);
+.scn .scn-img.scn-a-frames::before {
+  top: 0;
+  left: 0;
+  width: calc(var(--n) * 100%);
+  height: 100%;
+  animation: scn-frames var(--dur2, var(--dur, 6s)) steps(var(--n), jump-none) infinite;
 }
 
 @keyframes scn-frames {
-  to { background-position: 100% 0; }
+  to { transform: translate3d(calc((1 - var(--n)) / var(--n) * 100%), 0, 0); }
 }
 
 .dark .scn-day,
@@ -128,13 +152,26 @@
   background: radial-gradient(circle, rgba(190, 208, 245, 0.36) 0 42%, rgba(190, 208, 245, 0) 76%);
 }
 
-/* Waterfall: four tiles of streaks sliding down, fading out at the bottom */
+/* Waterfall: tiles of streaks (a quarter of the box tall) sliding down, fading out at the
+   bottom. The strip is 7.5 tiles tall, starts 3.5 tiles up and slides 3 tiles every two
+   --dur2: a seamless loop at a steady 1.5 tiles per --dur2. */
 .scn .scn-img.scn-fall {
-  background-size: 100% 25%;
-  background-repeat: repeat-y;
   opacity: 0.9;
   -webkit-mask-image: linear-gradient(#000 45%, transparent 96%);
   mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+
+.scn .scn-img.scn-fall::before {
+  left: 0;
+  top: -87.5%;
+  width: 100%;
+  height: 187.5%;
+  background-size: 100% calc(100% / 7.5);
+  background-repeat: repeat-y;
+}
+
+.scn .scn-img.scn-a-flow::before {
+  animation: scn-flow calc(var(--dur2, var(--dur, 6s)) * 2) linear infinite;
 }
 
 /* ---------- Animations ---------- */
@@ -159,7 +196,6 @@
 .scn-a-wander { animation-name: scn-wander; }
 .scn-a-twinkle { animation-name: scn-twinkle; }
 .scn-a-shoot { animation-name: scn-shoot; animation-timing-function: ease-in; }
-.scn-a-flow { animation-name: scn-flow; animation-timing-function: linear; }
 
 @keyframes scn-drift {
   from { transform: translate3d(0, 0, 0); }
@@ -273,7 +309,7 @@
 }
 
 @keyframes scn-flow {
-  to { background-position: 50% 100%; }
+  to { transform: translate3d(0, 40%, 0); }
 }
 
 @keyframes scn-pulse {
@@ -297,7 +333,8 @@
 /* Reduced motion: a still picture. Clouds and birds rest where they would be mid-drift. */
 @media (prefers-reduced-motion: reduce) {
   .scn-sp,
-  .scn-img {
+  .scn-img,
+  .scn-img::before {
     animation: none !important;
   }
 

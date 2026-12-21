@@ -58,20 +58,37 @@ export const SceneBackground = () => {
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    // Load the other theme's art when the browser is idle, so the day/night switch is instant
+    // Warm the other theme's art so the day/night switch is instant. One file at a time,
+    // only while the browser is idle: loading ~40 SVGs at once parses them all on the main
+    // thread and slows the visitor's first clicks.
     const other = document.documentElement.classList.contains('dark') ? 'day' : 'night';
-    const names = new Set(
-      LAYERS.flatMap(l => l.sprites)
-        .filter(s => s.src && (s.when === 'both' || s.when === other))
-        .map(s => s.src as string),
-    );
-    const preload = () => names.forEach(n => (new Image().src = file(other, n)));
-    const idle = window.setTimeout(preload, 2500);
+    const queue = [
+      ...new Set(
+        LAYERS.flatMap(l => l.sprites)
+          .filter(s => s.src && (s.when === 'both' || s.when === other))
+          .map(s => s.src as string),
+      ),
+    ];
+    let stopped = false;
+    const whenIdle = (fn: () => void) =>
+      'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 200);
+    const preloadNext = () => {
+      const name = queue.shift();
+      if (stopped || !name) return;
+      const img = new Image();
+      img.onload = img.onerror = () => whenIdle(preloadNext);
+      img.src = file(other, name);
+    };
+    const idle = window.setTimeout(() => whenIdle(preloadNext), 2500);
 
     // Mouse parallax: nearer layers slide further. Skipped for touch and reduced motion.
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!canHover || reduced) return () => window.clearTimeout(idle);
+    const stopPreload = () => {
+      stopped = true;
+      window.clearTimeout(idle);
+    };
+    if (!canHover || reduced) return stopPreload;
 
     let target = 0;
     let current = 0;
@@ -90,7 +107,7 @@ export const SceneBackground = () => {
     window.addEventListener('pointermove', onMove, { passive: true });
 
     return () => {
-      window.clearTimeout(idle);
+      stopPreload();
       window.removeEventListener('pointermove', onMove);
       if (frame) cancelAnimationFrame(frame);
     };

@@ -148,17 +148,41 @@
   background: radial-gradient(circle, rgba(255, 252, 245, 0.72) 0 42%, rgba(255, 252, 245, 0) 76%);
 }
 
+/* Waterfall splash: droplets, rings on the pond. The sleepy turnip's nose bubble. */
+.scn .scn-img.scn-drop {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fff 0 34%, rgba(205, 240, 255, 0.85) 58%, rgba(205, 240, 255, 0) 72%);
+}
+
+.dark .scn .scn-img.scn-drop {
+  background: radial-gradient(circle at 38% 35%, #e4ecff 0 34%, rgba(150, 178, 240, 0.7) 58%, rgba(150, 178, 240, 0) 72%);
+}
+
+.scn .scn-img.scn-ripple {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+}
+
+.dark .scn .scn-img.scn-ripple {
+  border-color: rgba(190, 210, 255, 0.5);
+}
+
+.scn .scn-img.scn-bubble {
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fff 0 14%, rgba(225, 242, 255, 0.3) 24%, rgba(205, 232, 255, 0.22) 58%, rgba(255, 255, 255, 0.85) 66%, rgba(255, 255, 255, 0) 72%);
+}
+
 .dark .scn .scn-img.scn-smoke {
   background: radial-gradient(circle, rgba(190, 208, 245, 0.36) 0 42%, rgba(190, 208, 245, 0) 76%);
 }
 
-/* Waterfall: tiles of streaks (a quarter of the box tall) sliding down, fading out at the
-   bottom. The strip is 7.5 tiles tall, starts 3.5 tiles up and slides 3 tiles every two
+/* Waterfall streak layers: tiles of streaks (a quarter of the box tall) sliding down, fading in under the
+   lip and out into the foam. The strip is 7.5 tiles tall, starts 3.5 tiles up and slides 3 tiles every two
    --dur2: a seamless loop at a steady 1.5 tiles per --dur2. */
 .scn .scn-img.scn-fall {
   opacity: 0.9;
-  -webkit-mask-image: linear-gradient(#000 45%, transparent 96%);
-  mask-image: linear-gradient(#000 45%, transparent 96%);
+  -webkit-mask-image: linear-gradient(transparent, #000 3%, #000 90%, transparent);
+  mask-image: linear-gradient(transparent, #000 3%, #000 90%, transparent);
 }
 
 .scn .scn-img.scn-fall::before {
@@ -196,6 +220,11 @@
 .scn-a-wander { animation-name: scn-wander; }
 .scn-a-twinkle { animation-name: scn-twinkle; }
 .scn-a-shoot { animation-name: scn-shoot; animation-timing-function: ease-in; }
+.scn-a-splashx { animation-name: scn-splashx; animation-timing-function: linear; }
+.scn-a-splashy { animation-name: scn-splashy; }
+.scn-a-ripple { animation-name: scn-ripple; animation-timing-function: ease-out; }
+/* Eyelids: hidden, shown for an instant each cycle. Hidden is also the still state (reduced motion). */
+.scn-a-blink { animation-name: scn-blink; animation-timing-function: step-end; opacity: 0; }
 
 @keyframes scn-drift {
   from { transform: translate3d(0, 0, 0); }
@@ -323,6 +352,31 @@
   100% { transform: translate(110%, -420%) scale(1.9); opacity: 0; }
 }
 
+/* A droplet: the box carries it sideways (linear) and fades it, the art rises and falls (eased), so it arcs */
+@keyframes scn-splashx {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%, 72% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), 0, 0); opacity: 0; }
+}
+
+@keyframes scn-splashy {
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); }
+  42% { transform: translate3d(0, var(--up), 0); animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4); }
+  100% { transform: translate3d(0, 150%, 0); }
+}
+
+@keyframes scn-ripple {
+  0% { transform: scale(0.2); opacity: 0; }
+  12% { opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes scn-blink {
+  0% { opacity: 0; }
+  94% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+
 /* Small screens: fewer moving pieces */
 @media (max-width: 767px) {
   .scn-nomob {
@@ -344,7 +398,9 @@
 
   .scn-a-shoot,
   .scn-a-zzz,
-  .scn-a-rise {
+  .scn-a-rise,
+  .scn-a-splashx,
+  .scn-a-ripple {
     display: none;
   }
 }

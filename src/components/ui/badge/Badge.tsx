@@ -7,7 +7,7 @@ type BadgeProps = {
 
 export const Badge: FC<BadgeProps> = ({ text, colorStyles }) => (
   <li
-    className={`rounded-full px-3 py-1 mb-3 mr-4 hover:bg-cyan-500 dark:hover:bg-cyan-500 dark:hover:text-white ${colorStyles}`}
+    className={`rounded-full px-2.5 py-0.5 mb-2 mr-2 ${colorStyles}`}
   >
     {text}
   </li>

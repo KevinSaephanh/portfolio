@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 const GLITCH_CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ!@#$%&?<>[]{}|~';
 
@@ -6,9 +7,10 @@ export const useGlitchText = (text: string, trigger: boolean) => {
   const [display, setDisplay] = useState(text);
   const hasRun = useRef(false);
   const isGlitching = useRef(false);
+  const reduceMotion = useReducedMotion();
 
   const runGlitch = useCallback(() => {
-    if (isGlitching.current) return;
+    if (isGlitching.current || reduceMotion) return;
     isGlitching.current = true;
 
     let iterations = 0;
@@ -30,7 +32,7 @@ export const useGlitchText = (text: string, trigger: boolean) => {
         isGlitching.current = false;
       }
     }, 36);
-  }, [text]);
+  }, [text, reduceMotion]);
 
   // Auto-trigger on scroll into view (once)
   useEffect(() => {

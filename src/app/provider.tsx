@@ -2,7 +2,7 @@
 
 import { ReactNode, useState } from 'react';
 import { ThemeProvider } from 'next-themes';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Terminal } from '@/components/ui/terminal/Terminal';
 import { VoidCrawler } from '@/components/ui/void-crawler/VoidCrawler';
 import { UIProvider } from '@/context/UIContext';
@@ -16,6 +16,7 @@ export default function Provider({ children }: Props) {
 
   return (
     <ThemeProvider attribute='class'>
+      <MotionConfig reducedMotion='user'>
       <UIProvider>
         <Terminal onPlay={() => setGameOpen(true)} />
         <AnimatePresence>
@@ -23,6 +24,7 @@ export default function Provider({ children }: Props) {
         </AnimatePresence>
         {children}
       </UIProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

@@ -17,8 +17,8 @@ const COMMANDS: Record<string, string | string[]> = {
     '  clear          — clear terminal',
     '  exit           — close terminal',
   ],
-  whoami: 'Senior SWE. Builder. Gamer. Currently @ Capital One.',
-  ls: 'about/  career/  projects/  contact/',
+  whoami: 'Software Engineer. Builder. Gamer. Currently @ Walmart Global Tech.',
+  ls: 'about/  career/  contact/',
   'cat resume.txt': [
     'Kevin Saephanh — Software Engineer',
     '─────────────────────────────────',

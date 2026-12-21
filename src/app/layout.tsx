@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Press_Start_2P } from 'next/font/google';
 import { Footer } from '@/components/ui/layout/Footer';
 import { Navbar } from '@/components/ui/layout/Navbar';
 import { KonamiEasterEgg } from '@/components/ui/konami/KonamiEasterEgg';
@@ -9,17 +9,23 @@ import Provider from './provider';
 import '@/app/styles/globals.scss';
 
 const inter = Inter({ subsets: ['latin'] });
+const pressStart = Press_Start_2P({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-press-start',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kevinsaephanh.com'),
-  title: 'Portfolio',
-  description: 'Portfolio site',
+  title: 'Kevin Saephanh | Software Engineer',
+  description:
+    'Software engineer specializing in distributed systems and backend performance.',
   openGraph: {
-    title: 'Kevin Saephanh',
+    title: 'Kevin Saephanh | Software Engineer',
     type: 'website',
     url: 'https://kevinsaephanh.com/',
     siteName: 'Kevin Saephanh',
-    images: '/images/og.png',
+    images: { url: '/assets/og.jpg', width: 1200, height: 630, alt: 'Kevin Saephanh, Software Engineer' },
   },
 };
 
@@ -38,7 +44,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
       </head>
       <body
-        className={`min-h-screen flex flex-col justify-between ${inter.className}`}
+        className={`min-h-screen flex flex-col justify-between ${inter.className} ${pressStart.variable}`}
         suppressHydrationWarning
       >
         {/* Anime RPG landscape — fixed behind all content */}

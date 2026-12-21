@@ -19,7 +19,7 @@
   }
 
   .section-title {
-    @apply font-rajdhani font-bold text-base md:text-lg mb-6 md:mb-8;
+    @apply font-rajdhani font-bold text-2xl md:text-3xl mb-4 md:mb-6;
     position: relative;
     display: inline-block;
     padding-bottom: 8px;
@@ -119,12 +119,6 @@
     @apply dark:border-teal-400 dark:placeholder-gray-400 dark:focus:bg-teal-700;
   }
 
-  span,
-  li,
-  p {
-    @apply font-semibold;
-  }
-
   a,
   .link-item {
     @apply rounded md:bg-transparent md:p-0;
@@ -157,21 +151,6 @@
     &:hover {
       @apply highlight;
     }
-  }
-
-  .fading-border {
-    @apply relative border-b-2 border-transparent;
-  }
-
-  .fading-border::after {
-    content: "";
-    @apply absolute bottom-0 left-0 right-0 h-1 rounded-br-lg;
-
-    /* Dark mode */
-    @apply bg-gradient-to-b dark:from-white dark:to-transparent;
-
-    /* Light mode */
-    @apply from-gray-800 to-transparent;
   }
 
   /* Terminal widget input — resets the global input styles */
@@ -228,4 +207,15 @@ button {
 @keyframes cursor-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* Respect the OS "reduce motion" setting for CSS animations and transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

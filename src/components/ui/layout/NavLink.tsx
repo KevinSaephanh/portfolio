@@ -18,7 +18,7 @@ export const NavLink: FC<NavLinkProps> = ({ href, label, target, onClick }) => {
   return (
     <Link
       href={href}
-      className={`link-item flex items-center font-bold hover-highlight text-xl py-4 md:py-2 hover:underline hover:underline-offset-4 ${
+      className={`link-item flex items-center font-mono text-lg md:text-sm hover-highlight py-4 md:py-2 hover:underline hover:underline-offset-4 ${
         pathname === href ? 'active-link' : ''
       }`}
       aria-current='page'

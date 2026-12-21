@@ -19,6 +19,7 @@ module.exports = {
       },
       fontFamily: {
         'rajdhani': ['"Rajdhani"', 'sans-serif'],
+        'press-start': ['var(--font-press-start)', 'monospace'],
       }
     },
   },

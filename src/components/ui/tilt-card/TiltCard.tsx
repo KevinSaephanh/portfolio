@@ -4,6 +4,7 @@ import {
   motion,
   MotionProps,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -21,6 +22,7 @@ export const TiltCard = ({
   tiltAmount = 8,
   ...motionProps
 }: TiltCardProps) => {
+  const reduceMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -34,6 +36,7 @@ export const TiltCard = ({
   });
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5);

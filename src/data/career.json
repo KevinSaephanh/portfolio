@@ -1,9 +1,25 @@
 [
   {
-    "date": "Jul 2025 - Current",
+    "date": "Oct 2026 - Current",
+    "title": "Software Engineer III",
+    "company": "Walmart Global Tech",
+    "desc": "Building the fraud decisioning systems behind the Spark Driver app, which flag potential fraud across the full driver lifecycle: sign-up, trip requests and acceptance, trip completion, and earnings.",
+    "tech": [
+      "Java",
+      "Spring Boot",
+      "Python",
+      "FastAPI",
+      "Kafka",
+      "Cosmos DB",
+      "Kubernetes",
+      "Grafana"
+    ]
+  },
+  {
+    "date": "Jul 2025 - Oct 2026",
     "title": "Senior Software Engineer",
     "company": "Capital One",
-    "desc": "Solving platform-scale problems for 10,000+ engineers — caching, performance tuning, and making sure the dashboards actually load.",
+    "desc": "Performance and features for an internal compliance and vulnerability management platform, including a 400x PostgreSQL query speedup (300s to 700ms) with zero downtime.",
     "tech": [
       "Java",
       "Spring Boot",
@@ -13,6 +29,7 @@
       "TypeScript",
       "Go",
       "PostgreSQL",
+      "Redis",
       "AWS"
     ]
   },
@@ -20,7 +37,7 @@
     "date": "Jul 2024 - Jul 2025",
     "title": "Software Engineer III",
     "company": "JPMorgan Chase",
-    "desc": "Scaled and optimized a large distributed batch processing system by implementing performant and parallel processing among other things.",
+    "desc": "Optimized batch processing for 10M+ daily trade records, cutting execution time by 20% with async Kafka triggers and a consolidated service.",
     "tech": [
       "Java",
       "Spring Boot",
@@ -33,10 +50,10 @@
     "date": "Aug 2022 - Feb 2024",
     "title": "Backend Engineer (Contract)",
     "company": "Great Lakes Reality Labs",
-    "desc": "Built the API for a flagship job search application catered to high schools and colleges. Some notable features include dynamic searches, cron jobs, and RBAC.",
+    "desc": "Led the backend rebuild of a flagship job search app for high schools and colleges, replacing an MVP that wouldn't compile with a NestJS and PostgreSQL API, including role-based access for students, schools, and companies, two weeks ahead of the launch demo.",
     "tech": [
       "TypeScript",
-      "Node.js",
+      "NestJS",
       "PostgreSQL",
       "Digital Ocean"
     ]
@@ -45,25 +62,11 @@
     "date": "Jan 2020 - Jan 2024",
     "title": "Full Stack Engineer",
     "company": "Cognizant",
-    "desc": "Built and maintained features across the whole stack for a large financial auto loans and investigations application.",
+    "desc": "Full-stack work on an auto loan investigations platform, including a batch job that fixed 30,000 data inconsistencies and cleared a backlog of investigations and audits.",
     "tech": [
       "Java",
       "Spring Boot",
       "Kafka",
-      "TypeScript",
-      "Angular",
-      "PostgreSQL",
-      "AWS"
-    ]
-  },
-  {
-    "date": "Oct 2019 - Jan 2020",
-    "title": "Full Stack Engineer",
-    "company": "Revature",
-    "desc": "Attended a coding bootcamp focused on modern web development, wrapping up by designing and implementing a notification system for an enterprise application.",
-    "tech": [
-      "Java",
-      "Spring Boot",
       "TypeScript",
       "Angular",
       "PostgreSQL",

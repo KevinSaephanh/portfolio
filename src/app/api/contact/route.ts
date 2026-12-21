@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import * as nodemailer from 'nodemailer';
 import { Options } from 'nodemailer/lib/mailer';
-require('dotenv').config();
 
 export async function POST(req: Request) {
   const transporter = nodemailer.createTransport({

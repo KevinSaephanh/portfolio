@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { MouseEvent, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeButton } from '../buttons/ThemeButton';
@@ -9,6 +9,18 @@ import { NpcCursor } from '../maple/NpcCursor';
 import { useUI } from '@/context/UIContext';
 
 const RESUME = '/assets/resume.pdf';
+
+// next/link doesn't scroll for links to the page you're already on: Quests
+// again after scrolling up does nothing, and Home from /#quests only drops the
+// hash. For those links, scroll to the target (or the top) ourselves.
+const scrollIfCurrent = (e: MouseEvent<HTMLAnchorElement>) => {
+  const url = new URL(e.currentTarget.href);
+  if (url.pathname !== location.pathname) return;
+  e.preventDefault();
+  if (url.hash !== location.hash) history.pushState(null, '', url.pathname + url.hash);
+  if (url.hash) document.getElementById(url.hash.slice(1))?.scrollIntoView();
+  else window.scrollTo({ top: 0 });
+};
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -22,12 +34,13 @@ export const Navbar = () => {
 
       {/* Desktop */}
       <div className='hidden md:flex items-center gap-2'>
-        <Link href='/#quests' className='mbtn mbtn-sm'>
+        <Link href='/#quests' className='mbtn mbtn-sm' onClick={scrollIfCurrent}>
           Quests
         </Link>
         <Link
           href='/contact'
           className='mbtn mbtn-sm'
+          onClick={scrollIfCurrent}
           aria-current={pathname === '/contact' ? 'page' : undefined}
         >
           Contact
@@ -75,7 +88,10 @@ export const Navbar = () => {
                   href={item.href}
                   className='menu-item'
                   aria-current={pathname === item.href ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
+                  onClick={e => {
+                    setOpen(false);
+                    scrollIfCurrent(e);
+                  }}
                 >
                   <NpcCursor />
                   {item.label}

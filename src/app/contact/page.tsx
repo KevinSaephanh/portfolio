@@ -24,6 +24,10 @@ export default function Page() {
   const [sending, setSending] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  // Bumped after a send to remount a blank form. form.reset() would clear the
+  // fields behind React's back, so retyping or autofilling the same text
+  // wouldn't fire onChange and Send would stay disabled.
+  const [formKey, setFormKey] = useState(0);
 
   const handleInput = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name: key, value } = e.target;
@@ -34,7 +38,6 @@ export default function Page() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
     setSending(true);
 
     try {
@@ -46,7 +49,7 @@ export default function Page() {
       const { status, message } = await res.json();
       const ok = status === 200;
       if (ok) {
-        form.reset();
+        setFormKey(k => k + 1);
         inputs.current = { ...EMPTY };
         setSubmitDisabled(true);
       }
@@ -104,7 +107,7 @@ export default function Page() {
           </div>
         </div>
 
-        <form className='mw-panel mt-5 p-4 md:p-5 flex flex-col gap-4' onSubmit={handleSubmit}>
+        <form key={formKey} className='mw-panel mt-5 p-4 md:p-5 flex flex-col gap-4' onSubmit={handleSubmit}>
           <Input
             type='text'
             name='name'

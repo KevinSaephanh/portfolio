@@ -35,8 +35,8 @@ export const Logo = () => {
         </div>
       </a>
       {easter && (
-        <div className='absolute top-[50px] left-0 text-xs font-mono neon-text whitespace-nowrap z-50'>
-          🐉 You found me!
+        <div className='absolute top-[50px] left-0 nametag whitespace-nowrap z-50'>
+          You found me!
         </div>
       )}
     </div>

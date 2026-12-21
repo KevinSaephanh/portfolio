@@ -1,38 +1,38 @@
-import { forwardRef, InputHTMLAttributes, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, TextareaHTMLAttributes, useState } from 'react';
 
-type TextAreaProps = InputHTMLAttributes<HTMLTextAreaElement> & {
+type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   name: string;
 };
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
-  ({ name, label, value, placeholder, required, onChange, maxLength, ...props }, ref) => {
-    const inputRef = useRef<HTMLTextAreaElement>(null);
-    useImperativeHandle(ref, () => inputRef.current!);
+  ({ name, label, maxLength, onChange, ...props }, ref) => {
     const [count, setCount] = useState(0);
 
     return (
-      <div className='w-11/12 md:w-5/6'>
-        <label htmlFor={name} className='font-mono text-xs dark:text-slate-400 text-slate-500'>
+      <div className='w-full'>
+        <label htmlFor={name} className='mw-label block mb-1'>
           {label}
         </label>
         <textarea
-          ref={inputRef}
+          ref={ref}
           id={name}
           name={name}
-          value={value}
-          placeholder={placeholder}
-          required={required}
           maxLength={maxLength}
+          rows={4}
+          className='mw-input resize-y'
           onChange={e => {
             setCount(e.target.value.replace(/\r/g, '').length);
             onChange?.(e);
           }}
-          className='!w-full'
           {...props}
         />
         {maxLength && (
-          <p className={`font-mono text-xs text-right ${count >= maxLength ? 'text-rose-400' : 'dark:text-slate-500 text-slate-400'}`}>
+          <p
+            className={`text-xs text-right tabular-nums ${
+              count >= maxLength ? 'error-text' : 'text-mw-muted'
+            }`}
+          >
             {count} / {maxLength}
           </p>
         )}

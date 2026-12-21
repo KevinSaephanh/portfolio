@@ -1,10 +1,9 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { ThemeProvider } from 'next-themes';
-import { AnimatePresence } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import { Terminal } from '@/components/ui/terminal/Terminal';
-import { VoidCrawler } from '@/components/ui/void-crawler/VoidCrawler';
 import { UIProvider } from '@/context/UIContext';
 
 type Props = {
@@ -12,17 +11,14 @@ type Props = {
 };
 
 export default function Provider({ children }: Props) {
-  const [gameOpen, setGameOpen] = useState(false);
-
   return (
     <ThemeProvider attribute='class'>
-      <UIProvider>
-        <Terminal onPlay={() => setGameOpen(true)} />
-        <AnimatePresence>
-          {gameOpen && <VoidCrawler onClose={() => setGameOpen(false)} />}
-        </AnimatePresence>
-        {children}
-      </UIProvider>
+      <MotionConfig reducedMotion='user'>
+        <UIProvider>
+          <Terminal />
+          {children}
+        </UIProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

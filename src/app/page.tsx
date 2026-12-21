@@ -1,36 +1,29 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Career } from '@/components/home/Career';
-import { About } from '@/components/home/About';
+import { Hero } from '@/components/home/Hero';
+import { CharacterStats } from '@/components/home/CharacterStats';
+import { Skills } from '@/components/home/Skills';
+import { QuestLog } from '@/components/home/QuestLog';
+import { Inventory } from '@/components/home/Inventory';
 import { useUI } from '@/context/UIContext';
 
 export default function Home() {
   const { contentVisible } = useUI();
 
   return (
-    <div className='h-full'>
-      <div
-        className='fixed inset-0 -z-[2] bg-cover bg-center pointer-events-none'
-        style={{ backgroundImage: "url('/assets/anime-rpg-landscape.jpg')" }}
-      />
-
-      <motion.div
-        className='fixed inset-0 -z-[1] bg-white/70 dark:bg-black pointer-events-none'
-        animate={{ opacity: contentVisible ? 0.6 : 0 }}
-        transition={{ duration: 0.6, ease: 'easeInOut' }}
-      />
-
-      <motion.div
-        animate={{ opacity: contentVisible ? 1 : 0 }}
-        transition={{ duration: 0.5, ease: 'easeInOut' }}
-        style={{ pointerEvents: contentVisible ? 'auto' : 'none' }}
-      >
-        <div className='relative w-full md:w-4/5 mx-auto px-4'>
-          <About />
-          <Career />
-        </div>
-      </motion.div>
+    <div
+      aria-hidden={!contentVisible}
+      className={`mx-auto w-full max-w-5xl px-3 md:px-6 flex flex-col gap-5 md:gap-6 transition-opacity duration-500 ${
+        contentVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+    >
+      <Hero />
+      <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-stretch'>
+        <CharacterStats className='lg:col-span-5' />
+        <Skills className='lg:col-span-7' />
+      </div>
+      <QuestLog />
+      <Inventory />
     </div>
   );
 }

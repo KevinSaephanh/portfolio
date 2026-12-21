@@ -1,0 +1,313 @@
+/* ------------------------------------------------------------------
+   Animated background scene (see scripts/draw-scene.py).
+   Plain CSS on purpose: class names are built from the scene manifest,
+   so they must not go through Tailwind's purge.
+   ------------------------------------------------------------------ */
+.scn {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background: #3f9ff0;
+}
+
+.dark .scn {
+  background: #060a22;
+}
+
+/* 16:9 stage that always covers the screen, anchored to the bottom */
+.scn-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100vw, 177.78vh);
+  height: max(56.25vw, 100vh);
+  transform: translateX(-50%);
+}
+
+.scn-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#3b8eea 0%, #6dc2f7 38%, #bce8ff 66%, #fff3d6 82%);
+}
+
+.scn-sky-night {
+  background: linear-gradient(#060a22 0%, #101948 38%, #252e6e 66%, #453c7a 82%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.dark .scn-sky-night {
+  opacity: 1;
+}
+
+/* Layers are 10% wider than the stage so parallax never shows an edge */
+.scn-layer {
+  position: absolute;
+  top: 0;
+  left: -5%;
+  width: 110%;
+  height: 100%;
+  will-change: transform;
+}
+
+.scn-sp {
+  position: absolute;
+  animation: none var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.scn-img {
+  position: absolute;
+  inset: 0;
+  background: var(--day, none) center / 100% 100% no-repeat;
+  animation: none var(--dur2, var(--dur, 6s)) ease-in-out infinite;
+}
+
+.dark .scn-img {
+  background-image: var(--night, none);
+}
+
+/* Small PNG art scaled up without smoothing: the chunky look of classic 2D sprites */
+.scn-px .scn-img {
+  image-rendering: pixelated;
+}
+
+/* Sprite sheet: --n frames side by side, stepped through like a flipbook */
+.scn .scn-img.scn-a-frames {
+  background-size: calc(var(--n) * 100%) 100%;
+  background-position: 0 0;
+  animation-name: scn-frames;
+  animation-timing-function: steps(var(--n), jump-none);
+}
+
+@keyframes scn-frames {
+  to { background-position: 100% 0; }
+}
+
+.dark .scn-day,
+.scn-night {
+  display: none;
+}
+
+.dark .scn-night {
+  display: block;
+}
+
+/* ---------- CSS-only sprites ---------- */
+.scn .scn-img.scn-twinkle {
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(190, 215, 255, 0.9);
+}
+
+.scn .scn-img.scn-shoot {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+}
+
+.scn .scn-img.scn-firefly {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fbffc0 0 26%, rgba(214, 255, 120, 0.6) 44%, transparent 72%);
+}
+
+.scn .scn-img.scn-mist {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8), transparent);
+}
+
+.dark .scn .scn-img.scn-mist {
+  background: radial-gradient(closest-side, rgba(160, 190, 255, 0.4), transparent);
+}
+
+.scn .scn-img.scn-smoke {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 245, 0.72) 0 42%, rgba(255, 252, 245, 0) 76%);
+}
+
+.dark .scn .scn-img.scn-smoke {
+  background: radial-gradient(circle, rgba(190, 208, 245, 0.36) 0 42%, rgba(190, 208, 245, 0) 76%);
+}
+
+/* Waterfall: four tiles of streaks sliding down, fading out at the bottom */
+.scn .scn-img.scn-fall {
+  background-size: 100% 25%;
+  background-repeat: repeat-y;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 96%);
+  mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+
+/* ---------- Animations ---------- */
+.scn-a-drift { animation-name: scn-drift; animation-timing-function: linear; }
+.scn-a-spin { animation-name: scn-spin; animation-timing-function: linear; }
+.scn-a-bob { animation-name: scn-bob; }
+.scn-a-sway { animation-name: scn-sway; }
+.scn-a-breathe { animation-name: scn-breathe; }
+.scn-a-hop { animation-name: scn-hop; }
+.scn-a-waddle { animation-name: scn-waddle; animation-timing-function: linear; }
+.scn-a-step { animation-name: scn-step; }
+.scn-a-zzz { animation-name: scn-zzz; animation-timing-function: linear; }
+.scn-a-float { animation-name: scn-float; }
+.scn-a-glow { animation-name: scn-glow; }
+.scn-a-pulse { animation-name: scn-pulse; }
+.scn-a-rise { animation-name: scn-rise; animation-timing-function: ease-out; }
+.scn-a-flutter { animation-name: scn-flutter; }
+.scn-a-flap { animation-name: scn-flap; }
+.scn-a-flapy { animation-name: scn-flapy; }
+.scn-a-fall { animation-name: scn-fall; animation-timing-function: linear; }
+.scn-a-tumble { animation-name: scn-tumble; animation-timing-function: linear; }
+.scn-a-wander { animation-name: scn-wander; }
+.scn-a-twinkle { animation-name: scn-twinkle; }
+.scn-a-shoot { animation-name: scn-shoot; animation-timing-function: ease-in; }
+.scn-a-flow { animation-name: scn-flow; animation-timing-function: linear; }
+
+@keyframes scn-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--dist), 0, 0); }
+}
+
+@keyframes scn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scn-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, var(--amp, -3%), 0); }
+}
+
+@keyframes scn-sway {
+  0%, 100% { transform: rotate(calc(var(--rot, 2deg) * -1)); }
+  50% { transform: rotate(var(--rot, 2deg)); }
+}
+
+@keyframes scn-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.035); }
+}
+
+@keyframes scn-hop {
+  0%, 76%, 100% { transform: translateY(0) scale(1, 1); }
+  8% { transform: translateY(0) scale(1.14, 0.84); }
+  30% { transform: translateY(-48%) scale(0.94, 1.08); }
+  52% { transform: translateY(0) scale(1.12, 0.86); }
+  64% { transform: translateY(0) scale(0.98, 1.03); }
+}
+
+@keyframes scn-waddle {
+  0% { transform: translateX(0) scaleX(1); }
+  46% { transform: translateX(var(--dist)) scaleX(1); }
+  50% { transform: translateX(var(--dist)) scaleX(-1); }
+  96% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+
+@keyframes scn-step {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6%) rotate(3deg); }
+}
+
+@keyframes scn-zzz {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(90%, -210%) scale(1.1); opacity: 0; }
+}
+
+@keyframes scn-float {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(24%, -18%); }
+  50% { transform: translate(-10%, -34%); }
+  75% { transform: translate(-26%, -10%); }
+}
+
+@keyframes scn-glow {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes scn-flutter {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(300%, -160%); }
+  40% { transform: translate(520%, 60%); }
+  60% { transform: translate(260%, 220%); }
+  80% { transform: translate(-120%, 80%); }
+}
+
+@keyframes scn-flap {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.25); }
+}
+
+@keyframes scn-flapy {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.35); }
+}
+
+@keyframes scn-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0); opacity: 0; }
+}
+
+@keyframes scn-tumble {
+  0% { transform: rotate(0) scaleX(1); }
+  50% { transform: rotate(180deg) scaleX(0.4); }
+  100% { transform: rotate(360deg) scaleX(1); }
+}
+
+@keyframes scn-wander {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(var(--wx), calc(var(--wy) * 0.5)); }
+  50% { transform: translate(calc(var(--wx) * 0.4), var(--wy)); }
+  75% { transform: translate(calc(var(--wx) * -0.5), calc(var(--wy) * 0.4)); }
+}
+
+@keyframes scn-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes scn-shoot {
+  0% { opacity: 0; transform: rotate(-25deg) translateX(0); }
+  1.5% { opacity: 1; }
+  6%, 100% { opacity: 0; transform: rotate(-25deg) translateX(-450%); }
+}
+
+@keyframes scn-flow {
+  to { background-position: 50% 100%; }
+}
+
+@keyframes scn-pulse {
+  0%, 100% { transform: scale(1, 0.98); opacity: 0.86; }
+  50% { transform: scale(1.05, 1.03); opacity: 1; }
+}
+
+@keyframes scn-rise {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  18% { opacity: 0.85; }
+  100% { transform: translate(110%, -420%) scale(1.9); opacity: 0; }
+}
+
+/* Small screens: fewer moving pieces */
+@media (max-width: 767px) {
+  .scn-nomob {
+    display: none !important;
+  }
+}
+
+/* Reduced motion: a still picture. Clouds and birds rest where they would be mid-drift. */
+@media (prefers-reduced-motion: reduce) {
+  .scn-sp,
+  .scn-img {
+    animation: none !important;
+  }
+
+  .scn-a-drift {
+    transform: translate3d(calc(var(--dist) * var(--frac, 0.5)), 0, 0);
+  }
+
+  .scn-a-shoot,
+  .scn-a-zzz,
+  .scn-a-rise {
+    display: none;
+  }
+}

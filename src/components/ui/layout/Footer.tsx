@@ -1,35 +1,28 @@
-import React from 'react';
-import { BsLinkedin, BsGithub, BsDiscord } from 'react-icons/bs';
+import { BsDiscord, BsGithub, BsLinkedin } from 'react-icons/bs';
 
-export const Footer = () => {
-  return (
-    <footer className='text-center mt-6 pb-4 flex-none relative'>
-      <div className='flex-center text-2xl space-x-2 mb-2'>
+const LINKS = [
+  { href: 'https://www.linkedin.com/in/kevin-saephanh', label: 'LinkedIn', icon: BsLinkedin },
+  { href: 'https://github.com/KevinSaephanh', label: 'GitHub', icon: BsGithub },
+  { href: 'https://www.discord.com/users/360657658270973956', label: 'Discord', icon: BsDiscord },
+];
+
+export const Footer = () => (
+  <footer className='relative flex flex-col items-center gap-2 pt-6 pb-4 px-3 text-center text-white text-outline'>
+    <div className='flex gap-2'>
+      {LINKS.map(({ href, label, icon: Icon }) => (
         <a
-          href='https://www.linkedin.com/in/kevin-saephanh'
+          key={label}
+          href={href}
           target='_blank'
           rel='noopener noreferrer'
+          aria-label={label}
+          title={label}
+          className='mbtn mbtn-sm mbtn-ghost !px-2.5'
         >
-          <BsLinkedin />
+          <Icon size={16} aria-hidden='true' />
         </a>
-        <a
-          href='https://github.com/KevinSaephanh'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <BsGithub />
-        </a>
-        <a
-          href='https://www.discord.com/users/360657658270973956'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <BsDiscord />
-        </a>
-      </div>
-      <span className='text-md hover:highlight'>
-        © {new Date().getFullYear()} Kevin Saephanh
-      </span>
-    </footer>
-  );
-};
+      ))}
+    </div>
+    <p className='text-sm font-semibold'>© {new Date().getFullYear()} Kevin Saephanh</p>
+  </footer>
+);

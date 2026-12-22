@@ -76,7 +76,7 @@ export default function Page() {
           <div className='flex flex-col items-center gap-1.5 shrink-0'>
             <div className='portrait w-[76px] h-[76px]'>
               <Image
-                src='/assets/me.jpeg'
+                src='/assets/me.webp'
                 alt=''
                 width={76}
                 height={76}

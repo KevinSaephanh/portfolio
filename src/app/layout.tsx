@@ -6,6 +6,7 @@ import { Footer } from '@/components/ui/layout/Footer';
 import { Navbar } from '@/components/ui/layout/Navbar';
 import { StatusBar } from '@/components/ui/maple/StatusBar';
 import { SceneBackground } from '@/components/ui/scene/SceneBackground';
+import { SceneLinks } from '@/components/ui/scene/SceneLinks';
 import Provider from './provider';
 import '@/app/styles/globals.scss';
 import '@/app/styles/scene.scss';
@@ -71,7 +72,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <SceneBackground />
         <Provider>
           <Navbar />
-          <main className='w-full flex-1 flex flex-col justify-center relative py-4'>
+          <SceneLinks />
+          {/* The empty margins let clicks through to the scene links (see main > * in globals.scss) */}
+          <main className='w-full flex-1 flex flex-col justify-center relative py-4 pointer-events-none'>
             {children}
           </main>
           <Footer />

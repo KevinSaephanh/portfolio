@@ -3,6 +3,10 @@
    Plain CSS on purpose: class names are built from the scene manifest,
    so they must not go through Tailwind's purge.
    ------------------------------------------------------------------ */
+:root {
+  --u: calc(max(100vw, 177.78vh) / 1600); /* one scene unit */
+}
+
 .scn {
   position: fixed;
   inset: 0;
@@ -167,6 +171,12 @@
   border-color: rgba(190, 210, 255, 0.5);
 }
 
+/* Motes of light drifting up through the archway portal */
+.scn .scn-img.scn-mote {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, rgba(150, 250, 230, 0.75) 50%, rgba(150, 250, 230, 0) 72%);
+}
+
 .scn .scn-img.scn-bubble {
   border-radius: 50%;
   background: radial-gradient(circle at 34% 32%, #fff 0 14%, rgba(225, 242, 255, 0.3) 24%, rgba(205, 232, 255, 0.22) 58%, rgba(255, 255, 255, 0.85) 66%, rgba(255, 255, 255, 0) 72%);
@@ -174,6 +184,101 @@
 
 .dark .scn .scn-img.scn-smoke {
   background: radial-gradient(circle, rgba(190, 208, 245, 0.36) 0 42%, rgba(190, 208, 245, 0) 76%);
+}
+
+/* NPC name tag: the .nametag plate, sized in scene units so it scales with the art */
+.scn .scn-img.scn-tag {
+  display: flex;
+  justify-content: center;
+  background: none;
+}
+
+.scn .scn-img.scn-tag::before {
+  content: var(--txt);
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: rgba(17, 20, 28, 0.88);
+  color: #fff;
+  font-size: calc(12 * var(--u));
+  font-weight: 700;
+  line-height: calc(17 * var(--u));
+}
+
+/* Click targets over things in the scene (SceneLinks.tsx). They come before <main>, so windows stay on top.
+   A box stops at the screen edge, so its hint stays readable when the art is partly cropped. */
+.scene-link {
+  position: fixed;
+  left: max(8px, calc(50% + var(--l) * var(--u)));
+  right: max(8px, calc(50% - var(--r) * var(--u)));
+  bottom: calc(var(--b) * var(--u));
+  height: calc((var(--t) - var(--b)) * var(--u));
+  border-radius: 10px;
+}
+
+/* Rises above the windows only while in use, so a nearby window can't cut off the hint */
+.scene-link:hover,
+.scene-link:focus-visible {
+  z-index: 1;
+}
+
+.scene-link:focus-visible {
+  outline: 2px solid #ffd84a;
+}
+
+.scene-link-hint {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border: 1px solid #ffd84a;
+  border-radius: 4px;
+  background: rgba(17, 20, 28, 0.92);
+  color: #ffd84a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The portal flares up */
+.scene-link-portal::before {
+  content: '';
+  position: absolute;
+  inset: 10% -10% -4%;
+  background: radial-gradient(closest-side, rgba(225, 255, 248, 0.75), rgba(95, 224, 200, 0.4) 45%, rgba(138, 108, 240, 0));
+}
+
+.scene-link-hint,
+.scene-link-portal::before {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.scene-link:hover .scene-link-hint,
+.scene-link:focus-visible .scene-link-hint,
+.scene-link-portal:hover::before,
+.scene-link-portal:focus-visible::before {
+  opacity: 1;
+}
+
+/* No invisible tab stops where the art is cropped off the screen... */
+@media (max-aspect-ratio: 149/100) {
+  .scene-link-quill {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 155/100) {
+  .scene-link-portal {
+    display: none;
+  }
+}
+
+/* ...or behind the windows */
+@media (max-width: 1023px), (max-width: 1207px) and (max-height: 679px) {
+  .scene-link-ui {
+    display: none;
+  }
 }
 
 /* Waterfall streak layers: tiles of streaks (a quarter of the box tall) sliding down, fading in under the
@@ -220,6 +325,8 @@
 .scn-a-wander { animation-name: scn-wander; }
 .scn-a-twinkle { animation-name: scn-twinkle; }
 .scn-a-shoot { animation-name: scn-shoot; animation-timing-function: ease-in; }
+.scn-a-spinr { animation-name: scn-spin; animation-timing-function: linear; animation-direction: reverse; }
+.scn-a-mote { animation-name: scn-mote; animation-timing-function: ease-out; }
 .scn-a-splashx { animation-name: scn-splashx; animation-timing-function: linear; }
 .scn-a-splashy { animation-name: scn-splashy; }
 .scn-a-ripple { animation-name: scn-ripple; animation-timing-function: ease-out; }
@@ -365,6 +472,12 @@
   100% { transform: translate3d(0, 150%, 0); }
 }
 
+@keyframes scn-mote {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0); opacity: 0; }
+}
+
 @keyframes scn-ripple {
   0% { transform: scale(0.2); opacity: 0; }
   12% { opacity: 0.85; }
@@ -400,7 +513,8 @@
   .scn-a-zzz,
   .scn-a-rise,
   .scn-a-splashx,
-  .scn-a-ripple {
+  .scn-a-ripple,
+  .scn-a-mote {
     display: none;
   }
 }

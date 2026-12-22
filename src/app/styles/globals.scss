@@ -47,6 +47,10 @@
     background: transparent;
   }
 
+  main > * {
+    pointer-events: auto;
+  }
+
   ::selection {
     background: #ffd86b;
     color: #1d2738;

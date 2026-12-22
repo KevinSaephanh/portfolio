@@ -25,7 +25,8 @@ type Layer = { id: string; depth: number; sprites: Sprite[] };
 const LAYERS = data.layers as unknown as Layer[];
 const BASE = '/assets/scene';
 const EXT = data.ext; // 'png' (small art drawn with crisp, chunky pixels) or 'svg'
-const file = (theme: 'day' | 'night', name: string) => `${BASE}/${theme}/${name}.${EXT}`;
+// The version tag changes with the art, so browsers can cache the files for good (see next.config.mjs)
+const file = (theme: 'day' | 'night', name: string) => `${BASE}/${theme}/${name}.${EXT}?v=${data.v}`;
 const art = (theme: 'day' | 'night', name: string) => `url(${file(theme, name)})`;
 const cx = (...parts: (string | false | null)[]) => parts.filter(Boolean).join(' ');
 

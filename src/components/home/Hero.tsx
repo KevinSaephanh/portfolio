@@ -18,7 +18,7 @@ export const Hero = () => {
         <div className='flex flex-col items-center gap-2 shrink-0'>
           <div className='portrait w-[136px] h-[136px] md:w-[184px] md:h-[184px]'>
             <Image
-              src='/assets/me.jpeg'
+              src='/assets/me.webp'
               alt='Kevin Saephanh'
               width={184}
               height={184}

@@ -924,6 +924,40 @@ def runes_doc(th, x, gy):
         d.add(P(g, transform=tf, fill='none', stroke=hi, stroke_width=2, stroke_linecap='round', stroke_linejoin='round', opacity=th.lit(0.85, 1)))
     return d
 
+def burrow(doc, x0, y0, wx, wy, s=1.0):
+    """A cosy home dug into the dirt bank: a round-topped door standing at (x0, y0) and a porthole window at (wx, wy).
+    The windows are lit at night."""
+    parts = []; add = lambda *p: parts.extend(p)
+    x, gy, wx, wy = 0, 0, (wx - x0) / s, (wy - y0) / s            # drawn around the doorstep, then scaled into place
+    C, night = doc.C, doc.C.night
+    glass = C.lit('#a8dcf6', '#ffd86b')
+    WOL = dict(stroke=C(WOOD['ol']), stroke_width=2.6, stroke_linejoin='round')
+    def halo(cx, cy, r, a): add(Ci(cx, cy, r, fill=doc.rad([(0, '#ffcf6b', a), (1, '#ffcf6b', 0)], raw=True))) if night else None
+    def arch(hw, top, base=gy): return f'M{x - hw},{base} L{x - hw},{top + hw} A{hw},{hw} 0 0 1 {x + hw},{top + hw} L{x + hw},{base}Z'
+    # hollow in the bank, timber frame, door
+    add(P(arch(43, gy - 97), fill=C('#5a3018'), opacity=0.55), P(arch(38, gy - 91), fill=doc.lin([(0, WOOD['l']), (1, WOOD['d'])]), **WOL))
+    for ang in (150, 120, 90, 60, 30):                                  # joints between the frame's blocks
+        c, n = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        add(P(f'M{x + 30 * c:.1f},{gy - 53 - 30 * n:.1f} L{x + 37 * c:.1f},{gy - 53 - 37 * n:.1f}', stroke=C(WOOD['ol']), stroke_width=1.6, opacity=0.7))
+    add(P(arch(29, gy - 82), fill=doc.lin([(0, '#d8604a'), (1, '#94322c')], 0, 0, 1, 0), **WOL))
+    for dx in (-15, 0, 15): add(P(f'M{x + dx},{gy - 2} V{gy - (76 if dx else 80)}', stroke=C('#6e2220'), stroke_width=1.8, opacity=0.6))
+    for dy in (20, 58): add(Re(x - 28, gy - dy, 22, 5, 2, fill=C('#5d6472'), stroke=C('#2c303a'), stroke_width=1.6))
+    halo(x, gy - 52, 30, 0.45)
+    add(Ci(x, gy - 53, 11, fill=glass, stroke=C(WOOD['d']), stroke_width=5), P(f'M{x},{gy - 64} V{gy - 42} M{x - 11},{gy - 53} H{x + 11}', stroke=C(WOOD['d']), stroke_width=2.4))
+    add(Ci(x + 20, gy - 32, 3.4, fill=C('#ffd24a'), stroke=C('#8a5a14'), stroke_width=1.6))
+    # porthole window with a mossy sill
+    halo(wx, wy, 38, 0.5)
+    add(Ci(wx, wy, 19, fill=doc.lin([(0, WOOD['l']), (1, WOOD['d'])]), **WOL), Ci(wx, wy, 13, fill=glass, stroke=C(WOOD['ol']), stroke_width=2))
+    add(P(f'M{wx},{wy - 13} V{wy + 13} M{wx - 13},{wy} H{wx + 13}', stroke=C(WOOD['d']), stroke_width=3), P(f'M{wx - 8},{wy - 4} Q{wx - 6},{wy - 9} {wx - 2},{wy - 9}', stroke='#ffffff', stroke_width=1.8, fill='none', opacity=0.7, stroke_linecap='round'))
+    add(P(blob(wx, wy + 20, 21, 5, 9, 0.16, random.Random(4)), fill=C('#7cc65a'), stroke=C(GRASS['ol']), stroke_width=1.8))
+    # grass fringe over the door, two roots, a doorstep
+    for sg in (-1, 1): add(P(f'M{x + sg * 30},{gy - 88} Q{x + sg * 47},{gy - 80} {x + sg * 45},{gy - 58} Q{x + sg * 44},{gy - 46} {x + sg * 50},{gy - 38}', fill='none', stroke=C(BARK['ol']), stroke_width=6.4, stroke_linecap='round'),
+                               P(f'M{x + sg * 30},{gy - 88} Q{x + sg * 47},{gy - 80} {x + sg * 45},{gy - 58} Q{x + sg * 44},{gy - 46} {x + sg * 50},{gy - 38}', fill='none', stroke=C(BARK['m']), stroke_width=3.8, stroke_linecap='round'))
+    fringe = [(x - 40, gy - 78), (x - 28, gy - 93), (x, gy - 101), (x + 28, gy - 93), (x + 40, gy - 78), (x + 30, gy - 80), (x + 22, gy - 73), (x + 12, gy - 85), (x, gy - 79), (x - 12, gy - 86), (x - 22, gy - 74), (x - 30, gy - 81)]
+    add(P(smooth(fringe, True), fill=doc.lin([(0, GRASS['l']), (1, GRASS['m'])]), stroke=C(GRASS['ol']), stroke_width=2.4, stroke_linejoin='round'))
+    add(P(f'M{x - 34},{gy + 3} Q{x - 32},{gy - 7} {x},{gy - 7} Q{x + 32},{gy - 7} {x + 34},{gy + 3}Z', fill=doc.lin([(0, '#cfc6b6'), (1, '#94897a')]), stroke=C(ROCK['ol']), stroke_width=2.4))
+    doc.add(G(''.join(parts), transform=f'translate({x0} {y0}) scale({s})'))
+
 def fence(doc, x, y, n):
     C = doc.C
     for ry in (y - 30, y - 15):
@@ -1331,6 +1365,59 @@ def villager_lids_doc(th, x, gy, s=1.0):
                     for ex in VIL_EYES), transform=f'translate({x} {gy}) scale({s})'))
     return d
 
+MER_EYES, MER_EYE_Y = (-25, -4), -70       # the merchant's eyes, in its own units (feet at 0,0)
+
+def merchant_doc(th, x, gy, s=1.0):
+    """The merchant: a little white-hooded spirit leaning on a crate, its lantern and a potion set out on top (original character)."""
+    K = th.chr; d = Doc('merchant', th, x - 62 * s, gy - 132 * s, 160 * s, 137 * s); g = []; a = lambda *p: g.extend(p)
+    OL = K('#231a2e')
+    ol = dict(stroke=OL, stroke_width=2.9, stroke_linejoin='round', stroke_linecap='round')
+    thin = dict(stroke=OL, stroke_width=1.9, stroke_linejoin='round', stroke_linecap='round')
+    def line(dd, c, w=1.6, **kw): return P(dd, fill='none', stroke=c, stroke_width=w, stroke_linecap='round', stroke_linejoin='round', **kw)
+    grad = lambda c0, c1, *box: d.lin([(0, K(c0)), (1, K(c1))], *box, raw=True)
+    def clip(dd): cid = d._id(); d.defs.append(f'<clipPath id="{cid}"><path d="{dd}"/></clipPath>'); return f'url(#{cid})'
+    cloth, dark, lite, gold = grad('#ffffff', '#d3def2'), K('#8fa3cf'), K('#b4c3e4'), K('#ffcf4a')
+    def potion(px, py, c0, c1, k, r):
+        return G(P('M-3,-9 L-3,-4 Q-9,-1 -9,5 Q-9,12 0,12 Q9,12 9,5 Q9,-1 3,-4 L3,-9Z', fill=grad(c0, c1), **ol) + Re(-4, -13, 8, 5, 1.5, fill=K('#b98a5a'), **thin) +
+                 El(-4, 4, 1.7, 3.4, 12, fill='#ffffff', opacity=0.8), transform=f'translate({px} {py}) rotate({r}) scale({k})')
+
+    a(El(8, 0, 58, 5.5, fill='#000000', opacity=0.2))
+    # ---- cloak: a round hood with a small flick at the back, and a ragged hem trailing off behind
+    cloak = ('M-42,-20 C-50,-36 -53,-54 -50,-72 C-46,-101 -26,-117 -3,-117 C13,-117 25,-111 34,-102 C43,-95 55,-95 68,-102 C67,-89 59,-78 47,-73 '
+             'C48,-60 50,-50 56,-43 C63,-35 73,-34 83,-40 C86,-28 82,-20 74,-16 C79,-15 82,-11 83,-6 C74,-3 67,-4 61,-8 C58,-3 53,0 47,0 L-40,0Z')
+    a(P(cloak, fill=cloth, **ol))
+    a(G(P('M14,-122 C30,-104 34,-86 30,-66 C28,-44 36,-22 58,-4 H100 V-122Z', fill=dark, opacity=0.38) + P('M46,-100 Q56,-92 70,-104 L68,-84 L44,-72 Q56,-84 46,-100Z', fill=dark, opacity=0.35) +
+        line('M58,-34 Q64,-24 74,-22', dark, 2.2), clip_path=clip(cloak)), P(cloak, fill='none', **ol))
+
+    # ---- face: a dark hollow with two warm lights for eyes
+    a(El(-14, -68, 29, 27.6, fill=gold, **ol), El(-14.5, -67.5, 25.6, 24.4, fill=d.rad([(0, K('#43335c')), (1, K('#1d1528'))], raw=True), **thin))
+    for ex in MER_EYES:
+        a(El(ex, MER_EYE_Y, 9.6, 13, fill=d.rad([(0, '#ffe28a', 0.75), (1, '#ffb347', 0)], raw=True)), El(ex, MER_EYE_Y, 4.7, 8.2, fill='#fff3bd'))
+    for bx in (-31, 3): a(El(bx, -56.5, 4.6, 2.7, fill='#ff7f9a', opacity=0.6))
+
+    # ---- the crate it leans on, with a coin painted on the front, a potion and the lantern on top
+    a(Re(-52, -31, 100, 31, 2.5, fill=grad('#d39a5a', '#94602e'), **ol), line('M-49,-15.5 H45', K('#7a4c26'), 1.8))
+    for px in (-52, 38): a(Re(px, -31, 10, 31, 2, fill=grad('#e8b678', '#a87038'), **thin), Ci(px + 5, -24, 1.3, fill=OL), Ci(px + 5, -7, 1.3, fill=OL))
+    a(Ci(-2, -14, 8.4, fill=grad('#ffe794', '#e8a62c'), **thin), Ci(-2, -14, 5.2, fill='none', stroke=K('#b87a18'), stroke_width=1.3), line('M-2,-17 v6', K('#b87a18'), 1.8))
+    a(Re(-56, -37, 108, 8, 2.5, fill=grad('#f2c488', '#bd8246'), **ol))
+    if th.night: a(Ci(39, -50, 34, fill=d.rad([(0, '#ffe285', 0.6), (0.45, '#ffb84d', 0.22), (1, '#ffb84d', 0)], raw=True)))
+    iron = K('#4a4f5c')
+    a(P('M34,-65 Q39,-74 44,-65', fill='none', stroke=iron, stroke_width=2.4), P('M29,-58 L39,-66 L49,-58Z', fill=iron, **thin), Re(32, -58, 14, 17, 2.6, fill=th.lit('#ffe9a3', '#ffd86b'), stroke=iron, stroke_width=2.6), Re(30, -41.5, 18, 4.4, 1.4, fill=iron))
+    a(potion(18, -49, '#ff9a90', '#d42a3e', 1.0, -4))
+    # ---- mitts resting over the edge of the crate
+    for px, r in ((-35, 8), (-6, -8)):
+        a(G(El(0, 0, 11.5, 8.6, fill=cloth, **ol) + line('M-6.5,-3.6 Q-3,-5.8 1.5,-5.6', lite, 2.2, opacity=0.8) + line('M-3.6,3.4 v4 M3.6,3.4 v4', OL, 1.9), transform=f'translate({px} -36) rotate({r})'))
+    d.add(G(''.join(g), transform=f'translate({x} {gy}) scale({s})'))
+    return d
+
+def merchant_lids_doc(th, x, gy, s=1.0):
+    """The merchant's closed eyes, shown for a moment to make it blink."""
+    K = th.chr; d = Doc('merchantlid', th, x - 38 * s, gy + (MER_EYE_Y - 15) * s, 48 * s, 30 * s)
+    lid = d.rad([(0, K('#33274a')), (0.7, K('#30244a')), (1, K('#30244a'), 0)], raw=True)
+    d.add(G(''.join(El(ex, MER_EYE_Y, 9.8, 14, fill=lid) + P(f'M{ex - 5.4},{MER_EYE_Y + 1} Q{ex},{MER_EYE_Y + 6} {ex + 5.4},{MER_EYE_Y + 1}', stroke='#fff3bd', stroke_width=2.6, fill='none', stroke_linecap='round')
+                    for ex in MER_EYES), transform=f'translate({x} {gy}) scale({s})'))
+    return d
+
 def quest_doc(th, x, y):
     """The gold '!' over a quest-giver's head. x, y: the foot of the mark."""
     d = Doc('quest', th, x - 13, y - 35, 26, 38)
@@ -1430,15 +1517,14 @@ def turnip_doc(th, x, gy, s=1.0):
     return d
 
 GOLEM_UP = 38                                   # the upper body sits on legs this tall
-GOLEM_EYES, GOLEM_EYE_Y = (-14, 14), -152 - GOLEM_UP
+GOLEM_EYES, GOLEM_EYE_Y = (-16, 14), -147.5 - GOLEM_UP
 GOLEM_GEM = (0, -84 - GOLEM_UP)                 # shared with the blink and glow overlays
 
 def golem_doc(th, x, gy, s=1.0):
-    """Mossy boulder golem: a hulking, top-heavy giant of slate river stones with a big round head on broad
-    shoulders, long arms ending in heavy fists, legs of stacked stones, a quartz band, moss with a sapling and
-    an amber heart (original design)."""
+    """Mossy stone golem: a hulking, top-heavy giant with a head, chest, belly and shoulder pads of rough-hewn blocks,
+    long arms and legs of round river stones, moss with a sapling and an amber heart (original design)."""
     K = th.chr
-    d = Doc('golem', th, x - 112 * s, gy - 236 * s, 224 * s, 240 * s)
+    d = Doc('golem', th, x - 112 * s, gy - 264 * s, 224 * s, 268 * s)
     OL = K('#2e3640'); ol = dict(stroke=OL, stroke_width=3.2, stroke_linejoin='round', stroke_linecap='round')
     rnd = random.Random(9)
     stone = lambda: d.rad([(0, K('#e4eaee')), (0.45, K('#a3b1bc')), (1, K('#5b6874'))], .36, .3, .85, raw=True)
@@ -1447,6 +1533,20 @@ def golem_doc(th, x, gy, s=1.0):
         return (P(shape, fill=stone(), **ol) +
                 P(f'M{cx - rx * 0.5:.1f},{cy - ry * 0.45:.1f} Q{cx - rx * 0.15:.1f},{cy - ry * 0.75:.1f} {cx + rx * 0.3:.1f},{cy - ry * 0.6:.1f}',
                   stroke='#ffffff', stroke_width=max(2, rx * 0.12), fill='none', opacity=0.4, stroke_linecap='round'))
+    def block(cx, cy, w, h, seed, rot=0, taper=0, extra=''):
+        """A rough-hewn block: chipped corners, a lit top edge, a shaded right side and underside. `taper` narrows the bottom."""
+        r = random.Random(seed); a, b = w / 2, h / 2; j = lambda: r.uniform(-1.6, 1.6); c = lambda: r.uniform(5, 9)
+        lo = a - taper
+        shape = poly([(-a + c(), -b + j()), (a - c(), -b + j()), (a + j(), -b + c()), (lo + j(), b - c()), (lo - c(), b + j()), (-lo + c(), b + j()), (-lo + j(), b - c()), (-a + j(), -b + c())])
+        cid = d._id(); d.defs.append(f'<clipPath id="{cid}"><path d="{shape}"/></clipPath>')
+        t, e = min(9, h * 0.2), min(10, w * 0.14)
+        inner = P(f'M{-a - 4},{-b - 4} H{a + 4} L{a - e},{-b + t} H{-a + e * 0.6}Z', fill=K('#e9eff2'))
+        inner += P(f'M{a + 4},{-b - 4} L{a - e},{-b + t} L{lo - e},{b - t * 0.8} L{lo + 4},{b + 4} H{a + 4}Z', fill=K('#667480'))
+        inner += P(f'M{-lo - 4},{b + 4} L{-lo + e * 0.6},{b - t * 0.8} H{lo - e} L{lo + 4},{b + 4}Z', fill=K('#55626e'))
+        inner += P(f'M{-a - 4},{-b - 4} L{-a + e * 0.6},{-b + t} L{-lo + e * 0.6},{b - t * 0.8} L{-lo - 4},{b + 4} H{-a - 4}Z', fill=K('#ccd6dc'))
+        inner += ''.join(Ci(r.uniform(-a + e, lo - e), r.uniform(-b + t, b - t), r.uniform(0.9, 1.9), fill=K('#56626e'), opacity=0.5) for _ in range(int(w * h / 420)))
+        return G(P(shape, fill=d.lin([(0, K('#c0ccd4')), (1, K('#8b99a5'))], raw=True)) + G(inner + extra, clip_path=f'url(#{cid})') + P(shape, fill='none', **ol), transform=f'translate({cx} {cy}) rotate({rot})')
+    def crack(dd): return P(dd, stroke=OL, stroke_width=2, fill='none', opacity=0.5, stroke_linecap='round', stroke_linejoin='round')
     def moss(cx, cy, w):
         return P(f'M{cx - w},{cy + 2} Q{cx - w * 0.9},{cy - w * 0.55} {cx},{cy - w * 0.6} Q{cx + w * 0.9},{cy - w * 0.55} {cx + w},{cy + 2} '
                  f'Q{cx + w * 0.5},{cy + w * 0.3} {cx + w * 0.2},{cy} Q{cx - w * 0.2},{cy + w * 0.35} {cx - w * 0.5},{cy + 1} Q{cx - w * 0.8},{cy + w * 0.25} {cx - w},{cy + 2}Z',
@@ -1460,32 +1560,22 @@ def golem_doc(th, x, gy, s=1.0):
     for sg in (-1, 1):                                  # long arms: stones with small gaps
         up += rock_(sg * 72, -95, 16, 20, 30 + sg) + rock_(sg * 77, -61, 16, 14, 32 + sg)
         up += rock_(sg * 80, -27, 27, 22, 34 + sg) + moss(sg * 80, -45, 13)
-    torso = smooth([(-58, -118), (-30, -132), (0, -134), (30, -132), (58, -118), (61, -92), (47, -62), (34, -40),
-                    (0, -30), (-34, -40), (-47, -62), (-61, -92)], True)
-    cid = d._id(); d.defs.append(f'<clipPath id="{cid}"><path d="{torso}"/></clipPath>')
-    up += P(torso, fill=stone())
-    inner = P('M-70,-60 Q-4,-90 70,-98', stroke=K('#f2f5f2'), stroke_width=8, fill='none', opacity=0.7)
-    inner += P('M-70,-53 Q-4,-83 70,-91', stroke=K('#c9d1d6'), stroke_width=2, fill='none', opacity=0.6)
-    inner += El(30, -44, 42, 28, fill=K('#4c5864'), opacity=0.3)
-    inner += P('M-36,-50 l8,-10 l-3,-9 M40,-112 l-6,10', stroke=OL, stroke_width=2, fill='none', opacity=0.45, stroke_linecap='round')
-    inner += ''.join(Ci(rnd.uniform(-48, 48), rnd.uniform(-120, -38), rnd.uniform(0.9, 1.9), fill=K('#56626e'), opacity=0.5) for _ in range(24))
-    up += G(inner, clip_path=f'url(#{cid})') + P(torso, fill='none', **ol)
-    for sg in (-1, 1): up += rock_(sg * 58, -116, 26, 19, 40 + sg)          # broad boulder shoulders
-    up += moss(-60, -130, 15) + flower(-65, -134, '#ffffff') + moss(62, -129, 10)
-    up += P(blob(0, -152, 40, 33, 9, 0.06, random.Random(50)), fill=stone(), **ol)   # big round head
-    up += P('M-12,-128 Q0,-122 12,-128', stroke=OL, stroke_width=1.6, fill='none', opacity=0.35)
-    up += P('M-26,-170 Q-14,-182 6,-183', stroke='#ffffff', stroke_width=4, fill='none', opacity=0.4, stroke_linecap='round')
-    up += P('M-38,-158 C-40,-182 -18,-190 0,-190 C19,-190 41,-182 38,-158 Q31,-150 25,-157 Q17,-146 9,-155 Q0,-146 -8,-155 Q-16,-147 -23,-156 Q-31,-149 -38,-158Z',
+    up += block(0, -50, 86, 38, 61, taper=7, extra=crack('M-26,-8 l9,8 l-3,10'))                                     # belly
+    up += block(0, -100, 124, 70, 62, taper=9, extra=crack('M-50,8 l11,7 l-2,11 l8,6 M36,4 l-7,10 l5,8'))   # chest
+    up += moss(-26, -66, 13)
+    for sg in (-1, 1): up += block(sg * 70, -119, 54, 42, 40 + sg, rot=sg * 7, extra=crack('M-12,4 l7,6 l-2,7' if sg < 0 else 'M4,-6 l-6,7 l4,7'))   # shoulder pads
+    up += moss(-72, -139, 17) + flower(-78, -144, '#ffffff') + moss(76, -139, 12)
+    up += block(0, -157, 84, 64, 57)                                                # head
+    up += P('M-45,-172 L-44,-187 Q-42,-194 -34,-194 L33,-194 Q43,-194 45,-186 L45,-170 Q41,-160 36,-168 Q29,-163 24,-172 Q16,-160 8,-170 Q0,-164 -7,-172 Q-14,-161 -22,-170 Q-28,-155 -35,-166 Q-42,-160 -45,-172Z',
             fill=d.lin([(0, K('#a6e07a')), (1, K('#4f9a44'))], raw=True), **ol)
-    up += flower(-20, -175, '#ff9fc4') + flower(19, -172, '#ffffff') + flower(2, -182, '#ffd84a')
-    up += P('M3,-189 Q1,-200 7,-211', stroke=K('#5a3a1c'), stroke_width=3, fill='none', stroke_linecap='round')
+    up += flower(-25, -181, '#ff9fc4') + flower(27, -180, '#ffffff') + flower(5, -186, '#ffd84a')
+    up += P('M3,-193 Q1,-202 7,-211', stroke=K('#5a3a1c'), stroke_width=3, fill='none', stroke_linecap='round')
     up += P('M6,-204 q-15,-8 -19,4 q11,5 19,-4Z', fill=K('#7fd05a'), stroke=K('#2f6a24'), stroke_width=2)
     up += P('M7,-210 q13,-11 19,1 q-11,7 -19,-1Z', fill=K('#9be36e'), stroke=K('#2f6a24'), stroke_width=2)
-    for ex in GOLEM_EYES:                                # sleepy half-lidded eyes, no mouth
-        up += P(f'M{ex - 7},-152.5 Q{ex},-142 {ex + 7},-152.5Z', fill=K('#1b1420'))
-        up += Ci(ex + 2.4, -149, 1.6, fill='#ffffff', opacity=0.9)
-        up += P(f'M{ex - 9},-153 Q{ex},-156 {ex + 9},-153', stroke=OL, stroke_width=2.6, fill='none', stroke_linecap='round')
-    up += El(-26, -140, 5, 2.6, fill=K('#f2a6a0'), opacity=0.4) + El(26, -140, 5, 2.6, fill=K('#f2a6a0'), opacity=0.4)
+    for ex in GOLEM_EYES:                                # round button eyes, no mouth
+        ey = GOLEM_EYE_Y + GOLEM_UP
+        up += Ci(ex, ey, 7.6, fill=K('#1b1420')) + Ci(ex + 2.6, ey - 2.8, 2.5, fill='#ffffff') + Ci(ex - 2.6, ey + 3, 1.1, fill='#ffffff', opacity=0.6)
+    up += El(-28, -137, 5, 2.6, fill=K('#f2a6a0'), opacity=0.4) + El(26, -137, 5, 2.6, fill=K('#f2a6a0'), opacity=0.4)
     gx, gy_ = 0, -84
     up += El(gx, gy_, 15, 17, fill=K('#4c5864'), opacity=0.6)
     gem = poly([(gx, gy_ - 16), (gx + 10, gy_ - 7), (gx + 10, gy_ + 6), (gx, gy_ + 14), (gx - 10, gy_ + 6), (gx - 10, gy_ - 7)])
@@ -1499,11 +1589,11 @@ def golem_doc(th, x, gy, s=1.0):
 def golem_lids_doc(th, x, gy, s=1.0):
     """The golem's closed eyelids, shown for a moment to make it blink."""
     K = th.chr
-    d = Doc('golemlid', th, x - 26 * s, gy + (GOLEM_EYE_Y - 11) * s, 52 * s, 20 * s)
+    d = Doc('golemlid', th, x - 27 * s, gy + (GOLEM_EYE_Y - 10) * s, 52 * s, 20 * s)
     g = ''
     for ex in GOLEM_EYES:
-        g += El(ex, GOLEM_EYE_Y + 0.5, 9.5, 7.5, fill=K('#bac6ce'))
-        g += P(f'M{ex - 8},{GOLEM_EYE_Y} Q{ex},{GOLEM_EYE_Y + 6} {ex + 8},{GOLEM_EYE_Y}', stroke=K('#2e3640'), stroke_width=2.6, fill='none', stroke_linecap='round')
+        g += Ci(ex, GOLEM_EYE_Y, 8.8, fill=K('#a3b0ba'))
+        g += P(f'M{ex - 6.5},{GOLEM_EYE_Y} Q{ex},{GOLEM_EYE_Y + 6} {ex + 6.5},{GOLEM_EYE_Y}', stroke=K('#2e3640'), stroke_width=2.6, fill='none', stroke_linecap='round')
     d.add(G(g, transform=f'translate({x} {gy}) scale({s})'))
     return d
 
@@ -1861,9 +1951,10 @@ def build(th):
     rock(d, 1690, 638, 16, 66)
 
     # Props, ladder, wooden deck, grassy floating platform and climbing ropes
-    signpost(d, 386, 698); rock(d, 1166, GY - 2, 17, 83)
+    signpost(d, 1214, 722); rock(d, 1166, GY - 2, 17, 83)
     for x, y in ((218, 600), (296, 600), (1348, 638), (1464, 638), (334, 698), (1226, 720)): tuft(d, x, y)
     ladder(d, 296, 602, GY - 4)
+    burrow(d, 1362, GY - 2, 1562, 692, 1.28)            # the merchant's home
     PL = [(458, 558, 224), (866, 400, 204)]
     wood_platform(d, PL[0][0], PL[0][1], PL[0][2], 90, posts_to=GY)
     platform(d, PL[1][0], PL[1][1], PL[1][2], 91)
@@ -1906,9 +1997,26 @@ def build(th):
         put(L, f'mote{i}', (ARX + dx - 2, 640 - 12, 4, 4), cls='scn-mote', a='mote',
             v={'--dur': f'{dur}s', '--delay': f'-{i * 0.9:.1f}s', '--dx': f'{wx}%', '--dy': '-3600%'}, mob=i < 3)
 
+    # Golems: the mossy boulder golem towering over the meadow (rocks slowly side to side, blinks, its amber heart glows),
+    # the toy-brick golem stomping about on the left. Drawn first, so the small critters pass in front of them
+    GX, GGY, GS = 786, GY - 2, 1.45
+    gd = golem_doc(th, GX, GGY, GS)
+    rocking = {'--dur': '8s', '--rot': '1.2deg'}   # a slow, heavy rock about its feet
+    put(L, 'golem', gd.vb, gd, a='sway', o='50% 100%', v=rocking)
+    feet = (gd.vb[0] + gd.vb[2] / 2, gd.vb[1] + gd.vb[3])
+    def at(vb, pt):  # transform-origin that puts a sprite's pivot at a scene point
+        return f'{(pt[0] - vb[0]) / vb[2] * 100:.1f}% {(pt[1] - vb[1]) / vb[3] * 100:.1f}%'
+    def at_feet(vb): return at(vb, feet)  # overlays pivot about the golem's feet too, so they stay in place while it rocks
+    gl = golem_glow_doc(th, GX, GGY, GS)
+    put(L, 'golemglow', gl.vb, gl, a='sway', a2='glow', o=at_feet(gl.vb), v={**rocking, '--dur2': '2.8s'})
+    gli = golem_lids_doc(th, GX, GGY, GS)
+    put(L, 'golemlid', gli.vb, gli, a='sway', a2='blink', o=at_feet(gli.vb), v={**rocking, '--dur2': '4.7s'})
+    bg = brick_golem_doc(th, 356, GY - 2, 1.2); bw = bg.vb[2]
+    put(L, 'brickgolem', bg.vb, bg, a='waddle', a2='step', o='50% 100%', v={'--dur': '16s', '--dist': f'{26 / bw * 100:.0f}%', '--dur2': '1.6s'})
+
     # Swaying flowers
     fl = [('fla', 54, 600, ('#ff7aa8', '#ffffff', '#ffd84a'), 1), ('flb', 898, PL[1][1] - 2, ('#ffb054', '#ffd84a', '#ff7aa8'), 2),
-          ('flc', 344, GY - 2, ('#ffffff', '#ff7aa8', '#ffd84a'), 3), ('fld', 1326, GY - 2, ('#ffd84a', '#b9a4ff', '#ffffff'), 4),
+          ('flc', 1226, GY - 2, ('#ffffff', '#ff7aa8', '#ffd84a'), 3), ('fld', 40, GY - 2, ('#ffd84a', '#b9a4ff', '#ffffff'), 4),
           ('fle', 782, GY - 2, ('#ff7aa8', '#ffd84a', '#ffffff'), 5)]
     for i, (n, x, y, cols, seed) in enumerate(fl):
         fd = flowers_doc(th, n, x, y, cols, seed)
@@ -1927,29 +2035,12 @@ def build(th):
     put(L, 'jelly3', (984 - w * 0.45, PL[1][1] - 2 - hh * 0.9, w * 0.9, hh * 0.9), src='jelly', a='hop', o='50% 100%', v={'--dur': '2.6s', '--delay': '-0.4s'}, mob=False)
 
     # The red toadstool on the ground
-    ts = toadstool_doc(th, 'toadstool', 1372, GY - 2, 1.15); tw = ts.vb[2]
-    put(L, 'toadstool', ts.vb, ts, a='waddle', a2='step', o='50% 100%', v={'--dur': '11s', '--dist': f'{108 / tw * 100:.0f}%', '--dur2': '0.5s'})
+    ts = toadstool_doc(th, 'toadstool', 1034, GY - 2, 1.15); tw = ts.vb[2]
+    put(L, 'toadstool', ts.vb, ts, a='waddle', a2='step', o='50% 100%', v={'--dur': '10s', '--dist': f'{90 / tw * 100:.0f}%', '--dur2': '0.5s'})
 
     # Snail gliding across the meadow
     sn = snail_doc(th, 'snail', 700, GY - 2, 1.0); sw = sn.vb[2]
     put(L, 'snail', sn.vb, sn, a='waddle', o='50% 100%', v={'--dur': '18s', '--dist': f'{140 / sw * 100:.0f}%'}, mob=False)
-
-    # Golems: the mossy boulder golem dozing on the right ledge (rocks slowly side to side, blinks, its amber heart glows),
-    # the toy-brick golem marching stiffly along the ground on the left
-    GX, GGY, GS = 1232, 722, 0.62
-    gd = golem_doc(th, GX, GGY, GS)
-    rocking = {'--dur': '6.5s', '--rot': '1.8deg'}   # a slow, heavy rock about its feet
-    put(L, 'golem', gd.vb, gd, a='sway', o='50% 100%', v=rocking)
-    feet = (gd.vb[0] + gd.vb[2] / 2, gd.vb[1] + gd.vb[3])
-    def at(vb, pt):  # transform-origin that puts a sprite's pivot at a scene point
-        return f'{(pt[0] - vb[0]) / vb[2] * 100:.1f}% {(pt[1] - vb[1]) / vb[3] * 100:.1f}%'
-    def at_feet(vb): return at(vb, feet)  # overlays pivot about the golem's feet too, so they stay in place while it rocks
-    gl = golem_glow_doc(th, GX, GGY, GS)
-    put(L, 'golemglow', gl.vb, gl, a='sway', a2='glow', o=at_feet(gl.vb), v={**rocking, '--dur2': '2.8s'})
-    gli = golem_lids_doc(th, GX, GGY, GS)
-    put(L, 'golemlid', gli.vb, gli, a='sway', a2='blink', o=at_feet(gli.vb), v={**rocking, '--dur2': '4.7s'})
-    bg = brick_golem_doc(th, 276, GY - 2, 0.6); bw = bg.vb[2]
-    put(L, 'brickgolem', bg.vb, bg, a='waddle', a2='step', o='50% 100%', v={'--dur': '14s', '--dist': f'{84 / bw * 100:.0f}%', '--dur2': '0.7s'})
 
     # The quest-giver under the tree house. Her blink pivots about her feet too, so it stays on her eyes as she breathes
     VX, VS = 154, 0.88
@@ -1957,6 +2048,14 @@ def build(th):
     put(L, 'villager', vi.vb, vi, a='breathe', o=at(vi.vb, (VX, 602)), v={'--dur': '3.4s'})
     vl = villager_lids_doc(th, VX, 602, VS)
     put(L, 'villagerlid', vl.vb, vl, a='breathe', a2='blink', o=at(vl.vb, (VX, 602)), v={'--dur': '3.4s', '--dur2': '5.3s'})
+
+    # The merchant on the ground below the hero, with his name tag
+    MX, MS = 1452, 0.82
+    me = merchant_doc(th, MX, GY - 1, MS)
+    put(L, 'merchant', me.vb, me, a='breathe', o=at(me.vb, (MX, GY - 1)), v={'--dur': '3.8s'})
+    ml = merchant_lids_doc(th, MX, GY - 1, MS)
+    put(L, 'merchantlid', ml.vb, ml, a='breathe', a2='blink', o=at(ml.vb, (MX, GY - 1)), v={'--dur': '3.8s', '--dur2': '6.1s'})
+    put(L, 'merchanttag', (MX - 45, GY + 5, 90, 17), cls='scn-tag', v={'--txt': '"Pockets"'})
 
     # Grumpy acorn pacing the wooden deck; a sleepy pebble and a sleepy turnip on the lower-left grass
     ac = acorn_doc(th, 500, PL[0][1], 0.94); aw = ac.vb[2]
@@ -2081,12 +2180,12 @@ def main():
     except ImportError:
         quant = False
         if not VECTOR: print('note: Pillow not installed, PNGs keep full colour (larger files)')
+    built = [(th, build(th)) for th in (Theme(False), Theme(True))]   # draw everything first: an error here leaves the old art alone
     shutil.rmtree(out_assets, ignore_errors=True)
     manifest, ext = None, 'svg' if VECTOR else 'png'
     art = hashlib.sha256()   # version tag for the art's URLs: browsers keep the files until it changes
     with tempfile.TemporaryDirectory() as tmp:
-        for night in (False, True):
-            th = Theme(night); files, layers, boxes, vbs = build(th)
+        for th, (files, layers, boxes, vbs) in built:
             out_dir = os.path.join(out_assets, th.name); os.makedirs(out_dir, exist_ok=True)
             for name, svg in files.items():
                 if VECTOR: open(os.path.join(out_dir, name + '.svg'), 'w').write(svg)

@@ -240,6 +240,12 @@
   white-space: nowrap;
 }
 
+/* The merchant stands just above the status bar, so his hint goes over his head */
+.scene-link-merchant .scene-link-hint {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 /* The portal flares up */
 .scene-link-portal::before {
   content: '';
@@ -263,7 +269,8 @@
 
 /* No invisible tab stops where the art is cropped off the screen... */
 @media (max-aspect-ratio: 149/100) {
-  .scene-link-quill {
+  .scene-link-quill,
+  .scene-link-merchant {
     display: none;
   }
 }

@@ -137,6 +137,10 @@ export default function Page() {
             onChange={handleInput}
             required
           />
+          {/* Spam trap: out of sight for people, but bots tend to fill in every field */}
+          <div className='absolute -left-[9999px]' aria-hidden='true'>
+            <input type='text' name='topic' tabIndex={-1} autoComplete='off' onChange={handleInput} />
+          </div>
           <div className='flex items-center justify-between gap-3'>
             <p role='status' className={`text-sm font-semibold ${submitSuccess ? 'success-text' : 'error-text'}`}>
               {submitMessage}

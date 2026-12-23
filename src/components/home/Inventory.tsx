@@ -157,7 +157,7 @@ export const Inventory = () => {
   const items = tab === 'all' ? HOBBIES : HOBBIES.filter(h => h.category === tab);
 
   return (
-    <Window title='Inventory' icon={<PiBackpackFill />} titleExtra='Hobbies'>
+    <Window id='inventory' title='Inventory' icon={<PiBackpackFill />} titleExtra='Hobbies'>
       <div className='mw-tabs' role='tablist' aria-label='Inventory categories'>
         {TABS.map(({ id, label }) => {
           const count = id === 'all' ? HOBBIES.length : HOBBIES.filter(h => h.category === id).length;

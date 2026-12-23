@@ -27,6 +27,7 @@ const around = (...keys: string[]) => {
 
 const LINKS = [
   { id: 'quill', name: 'Quill', hint: 'Open quest log', href: '/#quests', box: around('villager', 'quest', 'villagertag') },
+  { id: 'merchant', name: 'Pockets', hint: 'Open inventory', href: '/#inventory', box: around('merchant', 'merchanttag') },
   { id: 'portal', name: 'Portal', hint: 'Contact', href: '/contact', box: around('runes') },
 ];
 
